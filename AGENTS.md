@@ -97,10 +97,10 @@ The seed is **deterministic** (seeded RNG). CRNs stay the same on every run, whi
 - The search form (`criteria` state) can differ from the URL until SEARCH is pressed. URL changes overwrite the form, and so do Back and Forward.
 - Pressing SEARCH on an unchanged URL bumps `nonce` to re-run it.
 - `runSearch` uses a request counter (`reqId`) so late responses from old searches are ignored.
-- The cart lives in `localStorage` (`courseSearch.cart.<term>`), one list of CRNs per term; `useCart` syncs between components and tabs. Other keys: `courseSearch.preview.<term>` (front-page suggestions previewed on the cart calendar; same store as the cart via `usePreviews` in `useCart.js`, pruned when a previewed CRN lands in the cart), `courseSearch.theme`, `courseSearch.notify` (CRNs with "Notify me" on; nothing is actually sent) and `courseSearch.dwOpen` (Degree Works dock open). Always wrap storage in try/catch.
+- The cart lives in `localStorage` (`courseSearch.cart.<term>`), one list of CRNs per term; `useCart` syncs between components and tabs. Other keys: `courseSearch.preview.<term>` (front-page suggestions previewed on the cart calendar; same store as the cart via `usePreviews` in `useCart.js`, pruned when a previewed CRN lands in the cart), `courseSearch.theme`, `courseSearch.notify` (CRNs with "Notify me" on; nothing is actually sent) and `courseSearch.dwMinimized` (`"1"` when the user minimized the Degree Works dock). Always wrap storage in try/catch.
 
 **Degree Works dock** (`DegreeWorksDock.jsx`, Milestone 3 Figma "Pinned PopOut"):
-- **Layout:** fixed on the right, over the panels, outside the panel layout. Collapsed, it's a tab on the right edge. On ≤900px it's a bottom sheet, and the tab moves into the top bar.
+- **Layout:** fixed on the right, over the panels, outside the panel layout. It is **open on page load** (M4 revision) until the user minimizes it. Collapsed, it's a tab on the right edge. On ≤900px it's a bottom sheet, and the tab moves into the top bar.
 - **Data:** the audit is fetched in `App` (`useDegreeAudit`) because results also use it for the "Degree core / elective" badges and the welcome card's yellow recommendations.
 - **Checkboxes:** checked items are local state. The semester meter counts cart credits (solid) plus checked-but-not-added credits (striped). Items already in the cart show checked and disabled.
 
@@ -222,3 +222,13 @@ Use the real local time from the machine (for example `date "+%Y-%m-%d %H:%M %z"
 - Fixed: conflict hatching never drew, because the inline `background` shorthand wiped it.
 - Fixed: two axe `label-content-name-mismatch` violations, on the calendar blocks and the preview toggle. See Known traps.
 - 0 axe violations: home and cart calendar (grid and list), light and dark.
+
+### 2026-12-02 18:48 (-0600) · Claude (Claude Code, claude-opus-5-5)
+**What:** On `degree-works-panel`, the Degree Works dock is now open when the page first loads, with the minimize button as the way out (`DegreeWorksDock.jsx`). Minimizing is still remembered across reloads. Updated the storage key and dock layout notes in section 5.
+**Why:** M4 user study, Participant 3: the Degree Works panel went unused in task 2 because it started as a closed tab. The owner asked for this one revision only.
+**Notes:**
+- The storage key changed from `courseSearch.dwOpen` to `courseSearch.dwMinimized`, so a "closed" value saved under the old default doesn't hide the panel. The old key is ignored.
+- Between study participants on one browser, clear site data: a minimized panel and the cart both carry over.
+- Not changed (out of scope): the dock still overlays the panels. While open it covers ADD TO CART and VIEW CALENDAR in the details footer (measured at 1440px and 1920px), and on phones the bottom sheet covers most of the search form on first load.
+- Dev only, already there before this change: StrictMode runs the dock's focus effect twice, so focus starts in the dock on load (now its title, before its tab).
+- Checked at 1440px, 1100px and 375px; 36 tests pass; build OK. axe was not re-run (no markup or style changes).

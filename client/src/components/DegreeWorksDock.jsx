@@ -1,5 +1,5 @@
 // Degree Works pinned pop-out (Milestone 3 Figma: "Pinned PopOut" + "Component 1").
-// Collapsed: a tab on the right edge. Expanded: a panel docked on the right (a bottom sheet on phones)
+// Open by default. Collapsed: a tab on the right edge. Expanded: a panel docked on the right (a bottom sheet on phones)
 // with the semester credit meter, degree progress, student info, and checkbox lists of needed classes.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { degreeMeters } from "../degree.js";
@@ -89,12 +89,14 @@ function RequirementList({ id, title, count, items, checked, inCartCodes, termNa
   );
 }
 
-const STORE = "courseSearch.dwOpen";
+// Open on page load so everyone sees it exists (M4 finding); it stays minimized only if the user minimized it.
+// Replaces the old "courseSearch.dwOpen" key, so values saved when it started closed don't hide the panel.
+const STORE = "courseSearch.dwMinimized";
 const readOpen = () => {
   try {
-    return localStorage.getItem(STORE) === "1";
+    return localStorage.getItem(STORE) !== "1";
   } catch {
-    return false;
+    return true;
   }
 };
 
@@ -108,7 +110,7 @@ export default function DegreeWorksDock({ audit, term, termName, cart, cartSecti
   function setOpen(v) {
     setOpenState(v);
     try {
-      localStorage.setItem(STORE, v ? "1" : "0");
+      localStorage.setItem(STORE, v ? "0" : "1");
     } catch {
       /* storage blocked: stays for this visit */
     }
